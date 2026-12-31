@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_SC } from "next/font/google";
 import { AppProviders } from "@/components/AppProviders";
 import "./globals.css";
+import "./ios.css";
 
 const noto = Noto_Sans_SC({
   subsets: ["latin"],
@@ -9,6 +10,12 @@ const noto = Noto_Sans_SC({
   display: "swap",
   variable: "--font-noto",
 });
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover" as const,
+};
 
 export const metadata: Metadata = {
   title: "三角洲改枪码库 · Delta Force Loadout Codes",

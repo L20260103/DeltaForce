@@ -746,6 +746,19 @@ input {
 .tier-home-T2 { box-shadow: inset 3px 0 0 #4da3ff; }
 .tier-home-T3 { box-shadow: inset 3px 0 0 #7c8c5a; }
 
+.android-download {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(15, 247, 150, 0.45);
+  color: var(--green);
+  font-weight: 700;
+  font-size: 14px;
+  background: rgba(15, 247, 150, 0.06);
+  white-space: nowrap;
+}
+
 .fav-toggle-row {
   display: flex;
   align-items: center;

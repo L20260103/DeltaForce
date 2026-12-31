@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">三角洲改枪码</string>
+    <string name="title_activity_main">三角洲改枪码</string>
+    <string name="package_name">com.l20260103.deltaforce</string>
+    <string name="custom_url_scheme">com.l20260103.deltaforce</string>
+</resources>

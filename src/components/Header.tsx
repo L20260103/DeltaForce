@@ -156,6 +156,12 @@ export function Header() {
           <span className="kbd ml-auto">/</span>
         </form>
         <div className="tag clip-sm mono">共 {loading ? "…" : codes.length} 条</div>
+        <a
+          className="android-download clip-sm"
+          href="https://github.com/L20260103/DeltaForce/releases/latest/download/deltaforce.apk"
+        >
+          Android 下载
+        </a>
       </div>
 
       <button
@@ -197,6 +203,13 @@ export function Header() {
           <Link href="/black-tide/" className="side-item" onClick={() => setOpen(false)}>
             黑潮爆破模式
           </Link>
+          <a
+            className="side-item"
+            href="https://github.com/L20260103/DeltaForce/releases/latest/download/deltaforce.apk"
+            onClick={() => setOpen(false)}
+          >
+            Android 下载
+          </a>
         </div>
       ) : null}
     </header>
