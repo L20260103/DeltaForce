@@ -186,10 +186,33 @@ input {
   color: #c9d6a8;
   border: 1px solid rgba(124, 140, 90, 0.6);
 }
+.tier-T3 {
+  background: linear-gradient(135deg, #7c8c5a, #c9d6a8);
+  color: #10160c;
+}
 .tier-none {
   background: rgba(255, 255, 255, 0.06);
   color: #8a9c93;
   border: 1px solid #2a3831;
+}
+.tier-unrated {
+  min-width: 52px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.tier-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tier-src {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #8a9c93;
+  border: 1px solid #2a3831;
+  padding: 1px 5px;
+  white-space: nowrap;
 }
 
 .price {
@@ -448,6 +471,11 @@ input {
   font-size: 24px;
   font-weight: 900;
   letter-spacing: 0.02em;
+}
+@media (max-width: 1100px) {
+  .gun-name {
+    font-size: 20px;
+  }
 }
 .idx {
   font-family: var(--font-mono);

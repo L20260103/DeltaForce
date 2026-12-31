@@ -88,7 +88,7 @@ function DetailContent() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-7 relative max-w-[900px]">
           <Stat label="方案数量" value={`${rows.length} 套`} />
           <Stat label="价格区间" value={priceRange(rows) || "—"} />
-          <Stat label="版本排行" value={first.tier || first.weapon_class || "—"} />
+          <Stat label="版本排行" value={scheme === "all" ? first.tier || first.weapon_class || "—" : "—"} />
           <Stat label="其他方案表" value={`${related.length} 条`} />
         </div>
       </div>
@@ -106,7 +106,8 @@ function DetailContent() {
                   </div>
                   {group.rows.map((row) => (
                     <div key={row.id} className="row related-grid" style={{ paddingLeft: 0, paddingRight: 0 }} data-code={row.code}>
-                      <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <TierBadge code={row} />
                         <VariantTag text={row.variant || row.label} />
                       </div>
                       <CodeChip code={row} />
@@ -142,15 +143,19 @@ function DetailContent() {
             <div className="panel clip corner p-5 mt-5">
               <div className="side-h">同为 T0 的枪械</div>
               <div className="flex flex-wrap gap-2">
-                {t0Guns.map((name) => (
-                  <Link
-                    key={name}
-                    href={`/detail/?scheme=all&gun=${encodeURIComponent(name)}`}
-                    className={`chip clip-sm ${name === first.gun ? "on" : ""}`}
-                  >
-                    {name}
-                  </Link>
-                ))}
+                {t0Guns.map((name) => {
+                  const row = codesForScheme(codes, "all").find((c) => c.gun === name);
+                  return (
+                    <Link
+                      key={name}
+                      href={`/detail/?scheme=all&gun=${encodeURIComponent(name)}`}
+                      className={`chip clip-sm ${name === first.gun ? "on" : ""}`}
+                    >
+                      {name}
+                      {row ? <TierBadge code={row} /> : null}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ) : null}

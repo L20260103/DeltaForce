@@ -1,5 +1,6 @@
 import type { GunCode } from "@/lib/types";
 import { displayPrice } from "@/lib/guns";
+import { schemeOf } from "@/lib/schemes";
 
 export function CodeChip({ code, compact = false }: { code: GunCode; compact?: boolean }) {
   return (
@@ -12,17 +13,18 @@ export function CodeChip({ code, compact = false }: { code: GunCode; compact?: b
 }
 
 export function TierBadge({ code, large = false }: { code: GunCode; large?: boolean }) {
+  if (schemeOf(code) !== "all") return null;
   const style = large ? { height: 32, fontSize: 17, minWidth: 52 } : undefined;
   if (code.tier) {
     return (
-      <span className={`tier tier-${code.tier}`} style={style}>
+      <span className={`tier tier-${code.tier}`} style={style} data-tier={code.tier}>
         {code.tier}
       </span>
     );
   }
   if (code.weapon_class) {
     return (
-      <span className="tier tier-cls" style={style}>
+      <span className="tier tier-cls" style={style} data-tier={code.weapon_class}>
         {code.weapon_class}
       </span>
     );

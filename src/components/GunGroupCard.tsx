@@ -26,7 +26,7 @@ export function GunGroupCard({
 
   return (
     <div className="panel clip mb-5 corner" id={`gun-${gun}`}>
-      <div className="gun-head desktop-only">
+      <div className="gun-head">
         <span className="idx">{String(index).padStart(2, "0")}</span>
         <span className="gun-name">{gun}</span>
         <TierBadge code={first} />
@@ -104,7 +104,10 @@ export function MobileCodeCard({
       <div className="flex items-start gap-3">
         <span className="idx mt-1">{String(index).padStart(2, "0")}</span>
         <div className="flex-1">
-          <div className="text-[18px] font-black leading-tight">{code.label || code.variant || code.gun}</div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="text-[18px] font-black leading-tight">{code.label || code.variant || code.gun}</div>
+            <TierBadge code={code} />
+          </div>
           <div className="muted text-[12px] mt-1">
             {code.gun} · {code.weapon_type}
           </div>

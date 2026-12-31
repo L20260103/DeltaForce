@@ -8,6 +8,7 @@ import { groupByGun, searchCodes, uniqueGuns } from "@/lib/guns";
 import { useCatalog } from "./CatalogProvider";
 import { CatalogGate } from "./StatusViews";
 import { GunGroupCard } from "./GunGroupCard";
+import { TierBadge } from "./CodeBits";
 import { SearchIcon } from "./icons";
 
 type CatKey = "all" | "rifle" | "smg" | "轻机枪版本" | "连狙栓狙版本" | "喷子手枪版本";
@@ -165,7 +166,10 @@ function OperationsAllContent() {
                       document.getElementById(`gun-${g.gun}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
                   >
-                    <span>{g.gun}</span>
+                    <span className="flex items-center gap-1 min-w-0">
+                      <span>{g.gun}</span>
+                      <TierBadge code={g.rows[0]} />
+                    </span>
                     <span className="n">{g.rows.length}</span>
                   </button>
                 ))}

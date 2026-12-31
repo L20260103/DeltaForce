@@ -6,7 +6,7 @@ import { searchCodes } from "@/lib/guns";
 import { schemeByKey, schemeOf } from "@/lib/schemes";
 import { useCatalog } from "./CatalogProvider";
 import { CatalogGate } from "./StatusViews";
-import { CodeChip, PriceTag, VariantTag } from "./CodeBits";
+import { CodeChip, PriceTag, TierBadge, VariantTag } from "./CodeBits";
 import { CopyButton } from "./CopyButton";
 import { detailHref } from "@/lib/guns";
 
@@ -43,9 +43,12 @@ function SearchContent() {
             <div key={row.id} className="row quan-grid" data-code={row.code}>
               <div className="idx">{String(i + 1).padStart(2, "0")}</div>
               <div>
-                <Link href={detailHref(scheme, row.gun)} className="font-black">
-                  {row.gun}
-                </Link>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link href={detailHref(scheme, row.gun)} className="font-black">
+                    {row.gun}
+                  </Link>
+                  <TierBadge code={row} />
+                </div>
                 <div className="muted text-[12px] mt-1">{meta.name}</div>
                 <div className="mt-2">
                   <VariantTag text={row.variant || row.label} />
