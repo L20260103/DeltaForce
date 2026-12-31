@@ -28,11 +28,11 @@ jobs:
       - name: Install
         run: npm ci
       - name: Build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /DeltaForce
         run: npm run build
       - name: Add .nojekyll
         run: touch out/.nojekyll
+      - name: Confirm custom domain file
+        run: test "$(cat out/CNAME)" = "jkldf.com"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
