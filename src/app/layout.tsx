@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_SC } from "next/font/google";
 import { AppProviders } from "@/components/AppProviders";
 import "./globals.css";
+import "./ios.css";
 
 const noto = Noto_Sans_SC({
   subsets: ["latin"],
