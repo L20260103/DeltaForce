@@ -8,6 +8,7 @@ import { codesForScheme, HOT_GUNS, T0_PICKS } from "@/lib/schemes";
 import { uniqueGuns } from "@/lib/guns";
 import { useCatalog } from "./CatalogProvider";
 import { CatalogGate, ModeTabs } from "./StatusViews";
+import { FavoritesSection } from "./FavoritesSection";
 import { CodeChip, PriceTag, TierBadge, VariantTag } from "./CodeBits";
 import { CopyButton } from "./CopyButton";
 import { SearchIcon } from "./icons";
@@ -51,6 +52,7 @@ function HomeContent() {
 
   return (
     <motion.main initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <FavoritesSection />
       <section className="wrap pt-10 lg:pt-14 pb-10 grid gap-10 lg:grid-cols-[1.15fr_.85fr]">
         <div>
           <div className="tag clip-sm mono">◆ DELTA FORCE · 三角洲行动</div>
@@ -60,7 +62,7 @@ function HomeContent() {
             <span className="green glow-text">改枪码</span>数据库
           </h1>
           <p className="muted text-[16px] lg:text-[19px] mt-5 leading-relaxed max-w-[640px]">
-            烽火地带模式（全枪械方案、猛攻高手高操控方案）、黑潮爆破模式、全面战场模式 —— 4
+            烽火地带模式（全枪械方案、猛攻高手高操控方案）、全面战场模式、黑潮爆破模式 —— 4
             套方案表集中展示，按枪械分组，按排行、价格、改装方案筛选，一键复制改枪码。
           </p>
           <form
@@ -122,12 +124,14 @@ function HomeContent() {
             </div>
             <div className="hazard mt-6" />
             <div className="grid grid-cols-3 gap-3 mt-5 text-center">
-              {(["T0", "T1", "T2"] as const).map((tier) => (
-                <div key={tier} className="py-3 clip-sm" style={{ background: "#0A0F0D", border: "1px solid #223129" }}>
-                  <div className={`tier tier-${tier}`}>{tier}</div>
-                  <div className="mono font-bold mt-2">{all.filter((c) => c.tier === tier).length} 条</div>
-                </div>
-              ))}
+              {(["T0", "T1", "T2", "T3"] as const)
+                .filter((tier) => all.some((row) => row.tier === tier))
+                .map((tier) => (
+                  <Link key={tier} href={`/operations/?tier=${tier}`} className="py-3 clip-sm tier-home-link" style={{ background: "#0A0F0D", border: "1px solid #223129" }}>
+                    <div className={`tier tier-${tier}`}>{tier}</div>
+                    <div className="mono font-bold mt-2">{all.filter((c) => c.tier === tier).length} 条</div>
+                  </Link>
+                ))}
             </div>
           </div>
         ) : null}
@@ -138,8 +142,31 @@ function HomeContent() {
           <Stat n={codes.length} label="改枪码总数" sub="4 个方案表合计" />
           <Stat n={all.length} label="烽火地带 · 全枪械方案" sub={`${uniqueGuns(all).length} 把枪械`} />
           <Stat n={meng.length} label="烽火地带 · 猛攻高操控" sub={`${uniqueGuns(meng).length} 把枪械`} />
-          <Stat n={hei.length} label="黑潮爆破模式" sub={`${uniqueGuns(hei).length} 把枪械`} />
           <Stat n={quan.length} label="全面战场模式" sub={`${uniqueGuns(quan).length} 把枪械`} />
+          <Stat n={hei.length} label="黑潮爆破模式" sub={`${uniqueGuns(hei).length} 把枪械`} />
+        </div>
+      </section>
+
+      <section className="wrap mt-10">
+        <div className="flex items-end justify-between mb-4 gap-4 flex-wrap">
+          <div>
+            <div className="mono text-[11px] tracking-[.25em] green">{"// RANKS"}</div>
+            <h2 className="text-[28px] font-black mt-1">按排行查看全枪械方案</h2>
+          </div>
+          <div className="muted text-[13px]">只统计烽火地带全枪械方案</div>
+        </div>
+        <div className="tier-home-chips">
+          {["T0", "T1", "T2", "T3"]
+            .filter((tier) => all.some((row) => row.tier === tier))
+            .map((tier) => (
+              <Link key={tier} href={`/operations/?tier=${tier}`} className={`tier-home-chip tier-home-${tier}`}>
+                <span className={`tier tier-${tier}`}>{tier}</span>
+                <span>
+                  <b>{tier} 方案</b>
+                  <small className="mono">{all.filter((row) => row.tier === tier).length} 条 · {new Set(all.filter((row) => row.tier === tier).map((row) => row.gun)).size} 把枪</small>
+                </span>
+              </Link>
+            ))}
         </div>
       </section>
 
@@ -165,11 +192,13 @@ function HomeContent() {
           ))}
           <div className="side-h mt-6">版本排行</div>
           <div className="flex flex-wrap gap-2">
-            {["T0", "T1", "T2"].map((tier) => (
-              <span key={tier} className={`tier tier-${tier}`}>
-                {tier}
-              </span>
-            ))}
+            {["T0", "T1", "T2", "T3"]
+              .filter((tier) => all.some((row) => row.tier === tier))
+              .map((tier) => (
+                <Link key={tier} href={`/operations/?tier=${tier}`} className={`tier tier-${tier}`}>
+                  {tier}
+                </Link>
+              ))}
             {["连狙", "狙击", "手枪", "弓弩"].map((cls) => (
               <span key={cls} className="tier tier-cls">
                 {cls}

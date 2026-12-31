@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { codesForScheme, PRICE_FILTERS, VARIANT_FILTERS } from "@/lib/schemes";
 import { groupByGun, searchCodes, uniqueGuns } from "@/lib/guns";
 import { useCatalog } from "./CatalogProvider";
@@ -10,8 +11,13 @@ import { CatalogGate } from "./StatusViews";
 import { GunGroupCard } from "./GunGroupCard";
 import { TierBadge } from "./CodeBits";
 import { SearchIcon } from "./icons";
+import { TierFilterBar } from "./TierFilterBar";
+import { FavoriteChip } from "./FavoriteChip";
+import { isFavoriteGun } from "@/lib/favorites";
 
 type CatKey = "all" | "rifle" | "smg" | "轻机枪版本" | "连狙栓狙版本" | "喷子手枪版本";
+
+const TIER_ORDER = ["T0", "T1", "T2", "T3"];
 
 export function OperationsAllPage() {
   return (
@@ -23,42 +29,68 @@ export function OperationsAllPage() {
 
 function OperationsAllContent() {
   const { codes } = useCatalog();
+  const router = useRouter();
+  const params = useSearchParams();
   const all = codesForScheme(codes, "all");
   const [cat, setCat] = useState<CatKey>("all");
-  const [tier, setTier] = useState<string | null>(null);
+  const [weaponClass, setWeaponClass] = useState<string | null>(null);
   const [variant, setVariant] = useState<string | null>(null);
   const [price, setPrice] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"sheet" | "price">("sheet");
   const [gunJump, setGunJump] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [favOnly, setFavOnly] = useState(false);
 
-  const filtered = useMemo(() => {
+  const existingTiers = TIER_ORDER.filter((tier) => all.some((row) => row.tier === tier));
+  const tierParam = params.get("tier");
+  const rank = tierParam && existingTiers.includes(tierParam) ? tierParam : null;
+
+  function setRank(next: string | null) {
+    const search = new URLSearchParams(params.toString());
+    if (next) search.set("tier", next);
+    else search.delete("tier");
+    const qs = search.toString();
+    router.replace(qs ? `/operations/?${qs}` : "/operations/", { scroll: false });
+    setGunJump(null);
+  }
+
+  const scoped = useMemo(() => {
     let rows = all;
     if (cat === "rifle") rows = rows.filter((c) => !c.category && c.source_block === "left");
     if (cat === "smg") rows = rows.filter((c) => !c.category && c.source_block === "right");
     if (cat === "轻机枪版本" || cat === "连狙栓狙版本" || cat === "喷子手枪版本") {
       rows = rows.filter((c) => c.category === cat);
     }
-    if (tier === "T0" || tier === "T1" || tier === "T2") rows = rows.filter((c) => c.tier === tier);
-    if (tier === "连狙" || tier === "狙击" || tier === "手枪" || tier === "弓弩") {
-      rows = rows.filter((c) => c.weapon_class === tier);
-    }
+    if (weaponClass) rows = rows.filter((c) => c.weapon_class === weaponClass);
     if (variant) rows = rows.filter((c) => (c.variant || "").includes(variant));
     if (price) {
       const rule = PRICE_FILTERS.find((p) => p.key === price);
       if (rule) rows = rows.filter((c) => c.price_value != null && rule.test(c.price_value));
     }
-    rows = searchCodes(rows, query);
+    if (favOnly) rows = rows.filter(isFavoriteGun);
+    return searchCodes(rows, query);
+  }, [all, cat, weaponClass, variant, price, query, favOnly]);
+
+  const filtered = useMemo(() => {
+    let rows = rank ? scoped.filter((c) => c.tier === rank) : scoped;
     if (gunJump) rows = rows.filter((c) => c.gun === gunJump);
     const copy = [...rows];
     if (sort === "price") copy.sort((a, b) => (a.price_value ?? 0) - (b.price_value ?? 0));
     else copy.sort((a, b) => a.sort_order - b.sort_order);
     return copy;
-  }, [all, cat, tier, variant, price, query, sort, gunJump]);
+  }, [scoped, rank, gunJump, sort]);
 
   const groups = groupByGun(filtered);
   const guns = uniqueGuns(all);
+  const tierOptions = [
+    { key: "all", label: "全部", count: scoped.length },
+    ...existingTiers.map((tier) => ({
+      key: tier,
+      label: tier,
+      count: scoped.filter((row) => row.tier === tier).length,
+    })),
+  ];
 
   const cats: Array<[CatKey, string, number]> = [
     ["all", "全部", all.length],
@@ -69,12 +101,13 @@ function OperationsAllContent() {
     ["喷子手枪版本", "喷子手枪版本", all.filter((c) => c.category === "喷子手枪版本").length],
   ];
 
+  const indexSource = rank ? all.filter((c) => c.tier === rank) : all;
   const indexGroups = [
-    ["步枪", all.filter((c) => !c.category && c.source_block === "left")],
-    ["冲锋枪", all.filter((c) => !c.category && c.source_block === "right")],
-    ["轻机枪版本", all.filter((c) => c.category === "轻机枪版本")],
-    ["连狙栓狙版本", all.filter((c) => c.category === "连狙栓狙版本")],
-    ["喷子手枪版本", all.filter((c) => c.category === "喷子手枪版本")],
+    ["步枪", indexSource.filter((c) => !c.category && c.source_block === "left")],
+    ["冲锋枪", indexSource.filter((c) => !c.category && c.source_block === "right")],
+    ["轻机枪版本", indexSource.filter((c) => c.category === "轻机枪版本")],
+    ["连狙栓狙版本", indexSource.filter((c) => c.category === "连狙栓狙版本")],
+    ["喷子手枪版本", indexSource.filter((c) => c.category === "喷子手枪版本")],
   ] as const;
 
   return (
@@ -103,6 +136,10 @@ function OperationsAllContent() {
         </Link>
       </div>
 
+      <div className="tier-bar-sticky mt-5">
+        <TierFilterBar options={tierOptions} value={rank} onChange={setRank} />
+      </div>
+
       <div className="mt-4 mobile-only">
         <button type="button" className="chip clip-sm" onClick={() => setFiltersOpen((v) => !v)}>
           {filtersOpen ? "收起筛选" : "筛选枪械 / 排行 / 价格"}
@@ -117,18 +154,10 @@ function OperationsAllContent() {
               <span className="n">{count}</span>
             </button>
           ))}
-          <div className="side-h mt-6">版本排行</div>
-          <div className="grid grid-cols-3 gap-2">
-            {["T0", "T1", "T2"].map((item) => (
-              <button key={item} type="button" className={`chip clip-sm justify-center ${tier === item ? "on" : ""}`} onClick={() => setTier(tier === item ? null : item)}>
-                <span className={`tier tier-${item}`} style={{ minWidth: 30, height: 20, fontSize: 12 }}>{item}</span>
-                <span className="mono text-[11px]">{all.filter((c) => c.tier === item).length}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="side-h mt-6">枪械分类</div>
+          <div className="flex flex-wrap gap-2">
             {["连狙", "狙击", "手枪", "弓弩"].map((item) => (
-              <button key={item} type="button" className={`chip clip-sm ${tier === item ? "on" : ""}`} onClick={() => setTier(tier === item ? null : item)}>
+              <button key={item} type="button" className={`chip clip-sm ${weaponClass === item ? "on" : ""}`} onClick={() => setWeaponClass(weaponClass === item ? null : item)}>
                 {item} <span className="mono text-[11px]">{all.filter((c) => c.weapon_class === item).length}</span>
               </button>
             ))}
@@ -153,7 +182,7 @@ function OperationsAllContent() {
           <div className="grid grid-cols-2 gap-x-2">
             {indexGroups.map(([name, rows]) => (
               <div key={name} className="contents">
-                <div className="col-span-2 mono text-[11px] green mt-2 mb-1 tracking-[.15em]">▸ {name}</div>
+                {rows.length ? <div className="col-span-2 mono text-[11px] green mt-2 mb-1 tracking-[.15em]">▸ {name}</div> : null}
                 {groupByGun(rows).map((g) => (
                   <button
                     key={g.gun}
@@ -185,7 +214,8 @@ function OperationsAllContent() {
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="在全枪械方案中搜索" />
             </div>
             <span className="muted text-[13px] ml-2">已选：</span>
-            <span className="chip on clip-sm">{tier ?? "全部排行"}</span>
+            <span className="chip on clip-sm">{rank ?? "全部排行"}</span>
+            <FavoriteChip on={favOnly} onToggle={() => setFavOnly((v) => !v)} />
             <span className="chip clip-sm">{variant ?? "全部方案"}</span>
             <span className="ml-auto muted text-[13px]">排序：</span>
             <button type="button" className={`chip clip-sm ${sort === "sheet" ? "on" : ""}`} onClick={() => setSort("sheet")}>
@@ -197,10 +227,22 @@ function OperationsAllContent() {
           </div>
           <div className="muted text-[13px] mb-3">
             显示 {filtered.length} / {all.length} 条 · {groups.length} 把枪械
+            {rank ? ` · 仅 ${rank}` : ""}
           </div>
-          {groups.map((group, i) => (
-            <GunGroupCard key={`${group.gun}-${group.category}`} gun={group.gun} rows={group.rows} index={i + 1} scheme="all" />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {groups.map((group, i) => (
+              <motion.div
+                key={`${rank ?? "all"}-${group.gun}-${group.category}`}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+              >
+                <GunGroupCard gun={group.gun} rows={group.rows} index={i + 1} scheme="all" />
+              </motion.div>
+            ))}
+          </AnimatePresence>
           {!groups.length ? <div className="panel clip p-8 muted">没有符合筛选条件的改枪码。</div> : null}
         </div>
       </div>

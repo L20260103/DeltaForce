@@ -13,6 +13,8 @@ import { CodeChip, VariantTag } from "./CodeBits";
 import { CopyButton } from "./CopyButton";
 import { SearchIcon } from "./icons";
 import { useToast } from "./ToastProvider";
+import { FavoriteChip } from "./FavoriteChip";
+import { isFavoriteGun } from "@/lib/favorites";
 
 export function SchemeListPage({ scheme }: { scheme: SchemeKey }) {
   return (
@@ -31,6 +33,7 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
   const [gunJump, setGunJump] = useState<string | null>(null);
   const [chip, setChip] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [favOnly, setFavOnly] = useState(false);
 
   const types = useMemo(() => [...new Set(list.map((c) => c.weapon_type))], [list]);
   const mengChips = ["消音", "三倍", "倍镜", "大弹鼓", "半改"];
@@ -40,8 +43,9 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
     if (type) rows = rows.filter((c) => c.weapon_type === type);
     if (gunJump) rows = rows.filter((c) => c.gun === gunJump);
     if (chip) rows = rows.filter((c) => `${c.variant ?? ""}${c.label ?? ""}`.includes(chip));
+    if (favOnly) rows = rows.filter(isFavoriteGun);
     return rows;
-  }, [list, query, type, gunJump, chip]);
+  }, [list, query, type, gunJump, chip, favOnly]);
 
   const groups = groupByGun(filtered);
   const guns = uniqueGuns(list);
@@ -141,6 +145,7 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
                     {item} <span className="mono text-[11px]">{list.filter((c) => c.weapon_type === item).length}</span>
                   </button>
                 ))}
+            <FavoriteChip on={favOnly} onToggle={() => setFavOnly((v) => !v)} />
             <span className="ml-auto muted text-[13px]">
               显示 {filtered.length} / {list.length} 条
             </span>
