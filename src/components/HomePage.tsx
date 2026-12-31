@@ -5,7 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { codesForScheme, HOT_GUNS, T0_PICKS } from "@/lib/schemes";
-import { gunIdentity, normalizeGunName, uniqueGuns } from "@/lib/guns";
+import { detailHref, gunIdentity, normalizeGunName, uniqueGuns } from "@/lib/guns";
 import { useCatalog } from "./CatalogProvider";
 import { CatalogGate, ModeTabs } from "./StatusViews";
 import { FavoritesSection } from "./FavoritesSection";
@@ -90,7 +90,7 @@ function HomeContent() {
                 const key = normalizeGunName(gun);
                 const row = all.find((c) => normalizeGunName(c.gun) === key || gunIdentity(c) === key);
                 return (
-                  <Link key={gun} href={`/search/?q=${encodeURIComponent(gun)}`} className="chip clip-sm">
+                  <Link key={gun} href={detailHref("all", row?.gun || gun)} className="chip clip-sm">
                     {gun}
                     {row ? <TierBadge code={row} /> : null}
                   </Link>
