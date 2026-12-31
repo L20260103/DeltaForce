@@ -1,4 +1,5 @@
 .ios-root {
+  padding-top: env(safe-area-inset-top);
   --ios-bg: #000000;
   --ios-elev: #1c1c1e;
   --ios-elev2: #2c2c2e;

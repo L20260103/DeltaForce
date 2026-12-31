@@ -11,6 +11,12 @@ const noto = Noto_Sans_SC({
   variable: "--font-noto",
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover" as const,
+};
+
 export const metadata: Metadata = {
   title: "三角洲改枪码库 · Delta Force Loadout Codes",
   description:

@@ -7,7 +7,8 @@ import { codesForScheme, HOT_GUNS, schemeByKey, schemeOf } from "@/lib/schemes";
 import { FAVORITE_GUNS } from "@/lib/favorites";
 import { groupByGun, gunIdentity, matchesGunQuery, normalizeGunName, searchCodes } from "@/lib/guns";
 import type { GunCode, SchemeKey } from "@/lib/types";
-import { iosPreviewHref } from "@/lib/iosPreview";
+import { appHref, isNativeApp } from "@/lib/iosPreview";
+import { copyText, hapticCopy, syncStatusBar } from "@/lib/native";
 import { useCatalog } from "../CatalogProvider";
 
 type Theme = "dark" | "light";
@@ -35,14 +36,39 @@ export function IosApp() {
     const forced = params.get("theme");
     if (forced === "light" || forced === "dark") {
       setTheme(forced);
+      void syncStatusBar(forced);
       return;
     }
     const media = window.matchMedia("(prefers-color-scheme: light)");
-    const apply = () => setTheme(media.matches ? "light" : "dark");
+    const apply = () => {
+      const next = media.matches ? "light" : "dark";
+      setTheme(next);
+      void syncStatusBar(next);
+    };
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [params]);
+
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let remove: (() => void) | undefined;
+    void import("@capacitor/app").then(({ App }) =>
+      App.addListener("backButton", ({ canGoBack }) => {
+        if (sheet) {
+          setSheet(null);
+          return;
+        }
+        if (canGoBack) window.history.back();
+        else void App.exitApp();
+      }).then((handle) => {
+        remove = () => {
+          void handle.remove();
+        };
+      }),
+    );
+    return () => remove?.();
+  }, [sheet]);
 
   useEffect(() => {
     if (pathname.startsWith("/detail")) {
@@ -62,34 +88,19 @@ export function IosApp() {
   }, [pathname]);
 
   async function copyCode(code: GunCode) {
-    try {
-      await navigator.clipboard.writeText(code.code);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = code.code;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      document.body.removeChild(area);
-    }
+    const ok = await copyText(code.code);
+    if (!ok) return;
+    await hapticCopy();
     setHud(code.gun);
     window.setTimeout(() => setHud(null), 1400);
   }
 
   function go(path: string) {
-    router.push(iosPreviewHref(path));
+    router.push(appHref(path));
   }
 
   return (
     <div className="ios-root" data-theme={theme}>
-      <div className="ios-status">
-        <span>9:41</span>
-        <span className="ios-status-icons" aria-hidden="true">
-          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="0.6"/><rect x="5" y="5" width="3" height="7" rx="0.6"/><rect x="10" y="2.5" width="3" height="9.5" rx="0.6"/><rect x="15" y="0" width="3" height="12" rx="0.6"/></svg>
-          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1.5 8.2c2.2-2.4 4.4-3.6 6.5-3.6s4.3 1.2 6.5 3.6"/><path d="M4 9.6c1.3-1.3 2.6-2 4-2s2.7.7 4 2"/><circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/></svg>
-          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.6" y="0.6" width="21" height="10.8" rx="2.4" stroke="currentColor" strokeOpacity="0.45"/><rect x="2.2" y="2.2" width="16.2" height="7.6" rx="1.4" fill="currentColor"/><path d="M23 4.2v3.6c.8-.3 1.3-1 1.3-1.8S24 4.5 23 4.2Z" fill="currentColor" fillOpacity="0.45"/></svg>
-        </span>
-      </div>
       <header className={`ios-nav ${compact ? "compact" : ""}`}>
         <div className="ios-nav-row">
           <div className="ios-nav-title-inline">{title}</div>
@@ -100,7 +111,7 @@ export function IosApp() {
       <div
         className="ios-scroll"
         onScroll={(event) => setCompact(event.currentTarget.scrollTop > 18)}
-        style={{ maxHeight: "calc(100dvh - 47px)", overflow: "auto" }}
+        style={{ maxHeight: "calc(100dvh - env(safe-area-inset-top))", overflow: "auto" }}
       >
         {loading ? <div className="ios-muted" style={{ padding: 16 }}>正在载入改枪码…</div> : null}
         {!loading && pathname === "/" ? (
