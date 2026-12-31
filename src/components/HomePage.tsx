@@ -5,7 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { codesForScheme, HOT_GUNS, T0_PICKS } from "@/lib/schemes";
-import { uniqueGuns } from "@/lib/guns";
+import { gunIdentity, normalizeGunName, uniqueGuns } from "@/lib/guns";
 import { useCatalog } from "./CatalogProvider";
 import { CatalogGate, ModeTabs } from "./StatusViews";
 import { FavoritesSection } from "./FavoritesSection";
@@ -75,7 +75,7 @@ function HomeContent() {
             </div>
             <input
               className="bg-transparent border-0 outline-none text-[17px] flex-1 text-[#E8F1EC]"
-              placeholder="输入枪械名，如 MK47、M7、Vector…"
+              placeholder="输入枪械名，如 MK47、M7、KC17…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -83,17 +83,20 @@ function HomeContent() {
               搜索改枪码
             </button>
           </form>
-          <div className="flex gap-3 mt-5 text-[13px] muted items-center flex-wrap">
-            <span>热门：</span>
-            {HOT_GUNS.map((gun) => {
-              const row = all.find((c) => c.gun === gun);
-              return (
-                <Link key={gun} href={`/search/?q=${encodeURIComponent(gun)}`} className="chip clip-sm">
-                  {gun}
-                  {row ? <TierBadge code={row} /> : null}
-                </Link>
-              );
-            })}
+          <div className="hot-row">
+            <span className="hot-label">热门：</span>
+            <div className="hot-chips">
+              {HOT_GUNS.map((gun) => {
+                const key = normalizeGunName(gun);
+                const row = all.find((c) => normalizeGunName(c.gun) === key || gunIdentity(c) === key);
+                return (
+                  <Link key={gun} href={`/search/?q=${encodeURIComponent(gun)}`} className="chip clip-sm">
+                    {gun}
+                    {row ? <TierBadge code={row} /> : null}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </div>
 

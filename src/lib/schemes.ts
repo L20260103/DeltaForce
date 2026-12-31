@@ -78,7 +78,7 @@ export function codesForScheme(codes: GunCode[], key: SchemeKey) {
   return codes.filter((c) => schemeOf(c) === key);
 }
 
-export const HOT_GUNS = ["MK47", "M7", "AS-VAL", "K416", "Vector", "M14"];
+export const HOT_GUNS = ["MK47", "M7", "AS-VAL", "K416", "M14", "KC17", "QJB201", "PKM", "SCAR-H", "ASh-12"];
 export const T0_PICKS = ["MK47", "M7", "腾龙", "M250"];
 export const VARIANT_FILTERS = ["满改", "半改", "丐版", "性价比", "腰射", "消音"];
 export const PRICE_FILTERS = [
