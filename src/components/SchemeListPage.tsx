@@ -30,6 +30,7 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
   const [type, setType] = useState<string | null>(null);
   const [gunJump, setGunJump] = useState<string | null>(null);
   const [chip, setChip] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const types = useMemo(() => [...new Set(list.map((c) => c.weapon_type))], [list]);
   const mengChips = ["消音", "三倍", "倍镜", "大弹鼓", "半改"];
@@ -69,7 +70,7 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
       </div>
 
       {scheme === "meng" ? (
-        <div className="flex items-center gap-3 mb-5 flex-wrap">
+        <div className="flex items-center gap-3 mb-5 flex-wrap desktop-only">
           <span className="mono text-[11px] tracking-[.2em] green">烽火地带模式 ›</span>
           <Link href="/operations/" className="clip-sm px-4 py-2 text-[14px] font-bold" style={{ border: "1px solid #223129", background: "#0C1210", color: "#B7C7BF" }}>
             全枪械方案
@@ -78,14 +79,18 @@ function SchemeListContent({ scheme }: { scheme: SchemeKey }) {
             猛攻高手高操控方案
           </Link>
         </div>
-      ) : (
-        <div className="mb-6">
-          <ModeTabs active={scheme} />
-        </div>
-      )}
+      ) : null}
+      <div className="mb-6">
+        <ModeTabs active={scheme} />
+      </div>
 
+      <div className="mb-4 mobile-only">
+        <button type="button" className="chip clip-sm" onClick={() => setFiltersOpen((v) => !v)}>
+          {filtersOpen ? "收起筛选" : "筛选枪械类型"}
+        </button>
+      </div>
       <div className="grid gap-6 lg:grid-cols-[270px_1fr]">
-        <aside className="panel clip corner p-5 self-start">
+        <aside className={`panel clip corner p-5 self-start scheme-sidebar ${filtersOpen ? "open" : ""}`}>
           <div className="side-h">枪械类型</div>
           <button type="button" className={`side-item ${!type ? "on" : ""}`} onClick={() => setType(null)}>
             <span>全部</span>

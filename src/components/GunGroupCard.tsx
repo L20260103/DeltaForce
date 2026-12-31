@@ -26,7 +26,7 @@ export function GunGroupCard({
 
   return (
     <div className="panel clip mb-5 corner" id={`gun-${gun}`}>
-      <div className="gun-head">
+      <div className="gun-head desktop-only">
         <span className="idx">{String(index).padStart(2, "0")}</span>
         <span className="gun-name">{gun}</span>
         <TierBadge code={first} />

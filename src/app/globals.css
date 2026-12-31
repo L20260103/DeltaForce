@@ -218,7 +218,7 @@ input {
 
 .code {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 12.5px;
   letter-spacing: 0.01em;
   color: #cfe8db;
   background: #070b09;
@@ -227,7 +227,7 @@ input {
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 .code .cg {
   color: #8fb8a4;
@@ -518,7 +518,7 @@ input {
   grid-template-columns: 64px 170px 100px minmax(0, 1fr) 132px;
 }
 .hei-grid {
-  grid-template-columns: 44px 170px 170px 110px minmax(0, 1fr) 132px;
+  grid-template-columns: 40px 120px 140px 100px minmax(220px, 1fr) 132px;
 }
 .quan-grid {
   grid-template-columns: 44px 170px minmax(0, 1fr) 132px;
@@ -545,6 +545,13 @@ input {
   }
   .desktop-only {
     display: none !important;
+  }
+  .scheme-sidebar {
+    display: none;
+  }
+  .scheme-sidebar.open {
+    display: block;
+    margin-bottom: 16px;
   }
 }
 

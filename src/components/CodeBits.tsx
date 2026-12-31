@@ -27,11 +27,7 @@ export function TierBadge({ code, large = false }: { code: GunCode; large?: bool
       </span>
     );
   }
-  return (
-    <span className="tier tier-none" style={style}>
-      —
-    </span>
-  );
+  return null;
 }
 
 export function PriceTag({ price }: { price: string | null }) {

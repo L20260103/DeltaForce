@@ -30,6 +30,7 @@ function OperationsAllContent() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"sheet" | "price">("sheet");
   const [gunJump, setGunJump] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtered = useMemo(() => {
     let rows = all;
@@ -101,8 +102,13 @@ function OperationsAllContent() {
         </Link>
       </div>
 
+      <div className="mt-4 mobile-only">
+        <button type="button" className="chip clip-sm" onClick={() => setFiltersOpen((v) => !v)}>
+          {filtersOpen ? "收起筛选" : "筛选枪械 / 排行 / 价格"}
+        </button>
+      </div>
       <div className="grid gap-6 mt-6 lg:grid-cols-[270px_1fr]">
-        <aside className="panel clip corner p-5 self-start">
+        <aside className={`panel clip corner p-5 self-start scheme-sidebar ${filtersOpen ? "open" : ""}`}>
           <div className="side-h">分类</div>
           {cats.map(([key, label, count]) => (
             <button key={key} type="button" className={`side-item ${cat === key ? "on" : ""}`} onClick={() => { setCat(key); setGunJump(null); }}>
