@@ -55,8 +55,8 @@ export function ModeTabs({
   const items = [
     { key: "all" as const, href: "/operations/", en: "OPERATIONS", title: "烽火地带模式", sub: "└ 全枪械方案" },
     { key: "meng" as const, href: "/operations/assault/", en: "OPERATIONS · ASSAULT", title: "烽火地带模式", sub: "└ 猛攻高手高操控方案" },
-    { key: "hei" as const, href: "/black-tide/", en: "BLACK TIDE", title: "黑潮爆破模式", sub: "\u00a0" },
     { key: "quan" as const, href: "/warfare/", en: "WARFARE", title: "全面战场模式", sub: "\u00a0" },
+    { key: "hei" as const, href: "/black-tide/", en: "BLACK TIDE", title: "黑潮爆破模式", sub: "\u00a0" },
   ];
   const counts = {
     all: codes.filter((c) => c.source_sheet === "改枪码全枪械方案").length,

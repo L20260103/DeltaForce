@@ -46,10 +46,10 @@ function DetailContent() {
 
   const related = codes.filter((c) => schemeOf(c) !== scheme && sameGun(c, first));
   const relatedGroups = [
+    { key: "all" as const, title: "全枪械方案" },
     { key: "meng" as const, title: "猛攻高手高操控方案" },
     { key: "quan" as const, title: "全面战场模式" },
     { key: "hei" as const, title: "黑潮爆破模式" },
-    { key: "all" as const, title: "全枪械方案" },
   ]
     .filter((g) => g.key !== scheme)
     .map((g) => ({ ...g, rows: related.filter((c) => schemeOf(c) === g.key) }))

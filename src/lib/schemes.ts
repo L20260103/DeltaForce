@@ -38,15 +38,6 @@ export const SCHEMES: Array<{
     sub: "猛攻高手高操控方案",
   },
   {
-    key: "hei",
-    sheet: SHEETS.hei,
-    href: "/black-tide/",
-    name: "黑潮爆破模式",
-    short: "黑潮爆破",
-    en: "BLACK TIDE",
-    root: "黑潮爆破模式",
-  },
-  {
     key: "quan",
     sheet: SHEETS.quan,
     href: "/warfare/",
@@ -54,6 +45,15 @@ export const SCHEMES: Array<{
     short: "全面战场",
     en: "WARFARE",
     root: "全面战场模式",
+  },
+  {
+    key: "hei",
+    sheet: SHEETS.hei,
+    href: "/black-tide/",
+    name: "黑潮爆破模式",
+    short: "黑潮爆破",
+    en: "BLACK TIDE",
+    root: "黑潮爆破模式",
   },
 ];
 

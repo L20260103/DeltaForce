@@ -72,11 +72,11 @@ export function Header() {
             </div>
           ) : null}
         </div>
-        <Link href="/black-tide/" className={`nav-link ${onHei ? "active" : ""}`}>
-          黑潮爆破模式
-        </Link>
         <Link href="/warfare/" className={`nav-link ${onQuan ? "active" : ""}`}>
           全面战场模式
+        </Link>
+        <Link href="/black-tide/" className={`nav-link ${onHei ? "active" : ""}`}>
+          黑潮爆破模式
         </Link>
       </nav>
 
@@ -124,11 +124,11 @@ export function Header() {
           <Link href="/operations/assault/" className="side-item" onClick={() => setOpen(false)}>
             烽火地带 · 猛攻高操控
           </Link>
-          <Link href="/black-tide/" className="side-item" onClick={() => setOpen(false)}>
-            黑潮爆破模式
-          </Link>
           <Link href="/warfare/" className="side-item" onClick={() => setOpen(false)}>
             全面战场模式
+          </Link>
+          <Link href="/black-tide/" className="side-item" onClick={() => setOpen(false)}>
+            黑潮爆破模式
           </Link>
         </div>
       ) : null}
