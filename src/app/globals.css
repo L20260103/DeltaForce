@@ -746,6 +746,45 @@ input {
 .tier-home-T2 { box-shadow: inset 3px 0 0 #4da3ff; }
 .tier-home-T3 { box-shadow: inset 3px 0 0 #7c8c5a; }
 
+.fav-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(15, 247, 150, 0.38);
+  background: linear-gradient(135deg, rgba(15, 247, 150, 0.12), rgba(15, 247, 150, 0.03));
+  color: #e8f1ec;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(15, 247, 150, 0.08);
+}
+.fav-toggle.open {
+  border-color: rgba(15, 247, 150, 0.7);
+  box-shadow: 0 0 22px rgba(15, 247, 150, 0.18);
+}
+.fav-toggle-star {
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(15, 247, 150, 0.55);
+}
+.fav-toggle-caret {
+  color: var(--green);
+  font-size: 12px;
+}
+.fav-toggle-action {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .fav-card {
   background:
     radial-gradient(500px 180px at 100% 0%, rgba(15, 247, 150, 0.1), transparent 60%),
