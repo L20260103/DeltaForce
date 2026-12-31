@@ -4,6 +4,8 @@
 
 线上地址：https://l20260103.github.io/DeltaForce/
 
+若首次部署失败，请在仓库 Settings → Pages 中将 Source 设为 GitHub Actions，然后重新运行 Deploy GitHub Pages 工作流。
+
 ## 本地运行
 
 ```bash
