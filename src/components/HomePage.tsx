@@ -83,11 +83,15 @@ function HomeContent() {
           </form>
           <div className="flex gap-3 mt-5 text-[13px] muted items-center flex-wrap">
             <span>热门：</span>
-            {HOT_GUNS.map((gun) => (
-              <Link key={gun} href={`/search/?q=${encodeURIComponent(gun)}`} className="chip clip-sm">
-                {gun}
-              </Link>
-            ))}
+            {HOT_GUNS.map((gun) => {
+              const row = all.find((c) => c.gun === gun);
+              return (
+                <Link key={gun} href={`/search/?q=${encodeURIComponent(gun)}`} className="chip clip-sm">
+                  {gun}
+                  {row ? <TierBadge code={row} /> : null}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
