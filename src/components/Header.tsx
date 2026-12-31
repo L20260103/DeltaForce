@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useCatalog } from "./CatalogProvider";
 import { SearchIcon } from "./icons";
 
@@ -13,6 +13,10 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [opsOpen, setOpsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const opsRef = useRef<HTMLDivElement>(null);
+  const mobileBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const opsPinned = useRef(false);
 
   const onHome = pathname === "/";
   const onOps = pathname.startsWith("/operations");
@@ -20,15 +24,47 @@ export function Header() {
   const onQuan = pathname.startsWith("/warfare");
 
   useEffect(() => {
+    setOpen(false);
+    setOpsOpen(false);
+    opsPinned.current = false;
+  }, [pathname]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setOpsOpen(false);
+        opsPinned.current = false;
+        return;
+      }
       if (event.key === "/" && !(event.target instanceof HTMLInputElement)) {
         event.preventDefault();
         document.getElementById("global-search")?.focus();
       }
     };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (opsOpen && opsRef.current && !opsRef.current.contains(target)) {
+        setOpsOpen(false);
+        opsPinned.current = false;
+      }
+      if (
+        open &&
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(target) &&
+        mobileBtnRef.current &&
+        !mobileBtnRef.current.contains(target)
+      ) {
+        setOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open, opsOpen]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -37,11 +73,16 @@ export function Header() {
     setOpen(false);
   }
 
+  function closeOps() {
+    setOpsOpen(false);
+    opsPinned.current = false;
+  }
+
   return (
     <header className="nav">
-      <Link href="/" className="flex items-center gap-3">
+      <Link href="/" className="nav-brand">
         <div className="logo-mark">Δ</div>
-        <div>
+        <div className="nav-brand-text">
           <div className="text-[19px] font-black tracking-wide leading-none">
             三角洲<span className="green">改枪码库</span>
           </div>
@@ -49,24 +90,47 @@ export function Header() {
         </div>
       </Link>
 
-      <nav className="desktop-only flex items-center gap-1">
+      <nav className="desktop-only nav-desktop">
         <Link href="/" className={`nav-link ${onHome ? "active" : ""}`}>
           首页
         </Link>
-        <div className="relative">
+        <div
+          className="nav-ops"
+          ref={opsRef}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setOpsOpen(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse" && !opsPinned.current) closeOps();
+          }}
+        >
           <button
             type="button"
             className={`nav-link ${onOps ? "active" : ""}`}
-            onClick={() => setOpsOpen((v) => !v)}
+            aria-expanded={opsOpen}
+            aria-haspopup="true"
+            aria-controls="ops-nav-menu"
+            onClick={() => {
+              if (!opsOpen) {
+                opsPinned.current = true;
+                setOpsOpen(true);
+                return;
+              }
+              if (!opsPinned.current) {
+                opsPinned.current = true;
+                return;
+              }
+              closeOps();
+            }}
           >
             烽火地带模式 <span className="muted text-[11px]">▾</span>
           </button>
           {opsOpen ? (
-            <div className="panel clip-sm absolute left-0 top-full mt-2 min-w-[240px] p-2 z-40">
-              <Link href="/operations/" className="side-item" onClick={() => setOpsOpen(false)}>
+            <div id="ops-nav-menu" className="panel clip-sm nav-dropdown" role="menu">
+              <Link href="/operations/" className="side-item" role="menuitem" onClick={closeOps}>
                 全枪械方案
               </Link>
-              <Link href="/operations/assault/" className="side-item" onClick={() => setOpsOpen(false)}>
+              <Link href="/operations/assault/" className="side-item" role="menuitem" onClick={closeOps}>
                 猛攻高手高操控方案
               </Link>
             </div>
@@ -80,7 +144,7 @@ export function Header() {
         </Link>
       </nav>
 
-      <div className="desktop-only flex items-center gap-3">
+      <div className="desktop-only nav-tools">
         <form className="search clip-sm" style={{ width: 280 }} onSubmit={submit}>
           <SearchIcon />
           <input
@@ -95,9 +159,12 @@ export function Header() {
       </div>
 
       <button
+        ref={mobileBtnRef}
         type="button"
-        className="mobile-only flex flex-col gap-[5px] w-6 bg-transparent border-0"
-        aria-label="打开菜单"
+        className="mobile-only nav-burger"
+        aria-label={open ? "关闭菜单" : "打开菜单"}
+        aria-expanded={open}
+        aria-controls="mobile-nav-menu"
         onClick={() => setOpen((v) => !v)}
       >
         <i className="block h-[2px] bg-[#0FF796]" />
@@ -106,7 +173,7 @@ export function Header() {
       </button>
 
       {open ? (
-        <div className="mobile-only panel clip-sm absolute left-4 right-4 top-[68px] p-4 z-40">
+        <div id="mobile-nav-menu" ref={mobileMenuRef} className="mobile-only panel clip-sm nav-mobile-menu">
           <form className="search clip-sm mb-3" onSubmit={submit}>
             <SearchIcon />
             <input
