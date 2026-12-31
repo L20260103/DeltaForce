@@ -66,8 +66,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: 三角洲改枪码 v1.0.0
+          tag_name: v1.0.1
+          name: 三角洲改枪码 v1.0.1
           body: |
             安卓 App 安装包。数据优先读取线上改枪码库，离线时使用内置备份。
             下载 `deltaforce.apk` 后即可侧载安装。

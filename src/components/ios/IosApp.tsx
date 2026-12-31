@@ -28,7 +28,7 @@ export function IosApp() {
   const { codes, loading } = useCatalog();
   const [theme, setTheme] = useState<Theme>("dark");
   const [compact, setCompact] = useState(false);
-  const [sheet, setSheet] = useState<{ scheme: SchemeKey; gun: string } | null>(null);
+  const [sheet, setSheet] = useState<{ scheme: SchemeKey; gun: string; acrossModes?: boolean } | null>(null);
   const [hud, setHud] = useState<string | null>(null);
   const [query, setQuery] = useState(params.get("q") || "");
 
@@ -115,7 +115,7 @@ export function IosApp() {
       >
         {loading ? <div className="ios-muted" style={{ padding: 16 }}>正在载入改枪码…</div> : null}
         {!loading && pathname === "/" ? (
-          <HomeScreen codes={codes} onOpen={setSheet} onSearch={(gun) => go(`/search/?q=${encodeURIComponent(gun)}`)} />
+          <HomeScreen codes={codes} onOpen={setSheet} />
         ) : null}
         {!loading && pathname.startsWith("/operations") ? (
           <OpsScreen
@@ -170,6 +170,7 @@ export function IosApp() {
             codes={codes}
             scheme={sheet.scheme}
             gun={sheet.gun}
+            acrossModes={Boolean(sheet.acrossModes)}
             onClose={() => setSheet(null)}
             onCopy={copyCode}
           />
@@ -192,11 +193,9 @@ export function IosApp() {
 function HomeScreen({
   codes,
   onOpen,
-  onSearch,
 }: {
   codes: GunCode[];
-  onOpen: (sheet: { scheme: SchemeKey; gun: string }) => void;
-  onSearch: (gun: string) => void;
+  onOpen: (sheet: { scheme: SchemeKey; gun: string; acrossModes?: boolean }) => void;
 }) {
   const all = codesForScheme(codes, "all");
   return (
@@ -207,7 +206,7 @@ function HomeScreen({
           const rows = codes.filter((code) => gunIdentity(code) === gun.key);
           const ranked = rows.find((code) => code.tier) ?? rows[0];
           return (
-            <button key={gun.key} type="button" className="ios-row" onClick={() => onOpen({ scheme: "all", gun: ranked?.gun || gun.label })}>
+            <button key={gun.key} type="button" className="ios-row" onClick={() => onOpen({ scheme: "all", gun: ranked?.gun || gun.label, acrossModes: true })}>
               <div className="ios-row-main">
                 <div className="ios-row-title">{gun.label}</div>
                 <div className="ios-row-sub">{rows.length} 条改枪码 · 烽火地带、全面战场、黑潮爆破</div>
@@ -225,7 +224,7 @@ function HomeScreen({
           const key = normalizeGunName(gun);
           const row = all.find((code) => normalizeGunName(code.gun) === key || gunIdentity(code) === key);
           return (
-            <button key={gun} type="button" className="ios-chip" onClick={() => onSearch(gun)}>
+            <button key={gun} type="button" className="ios-chip" onClick={() => onOpen({ scheme: "all", gun: row?.gun || gun, acrossModes: true })}>
               {gun}
               {row?.tier ? <span className={`ios-pill ${row.tier.toLowerCase()}`}>{row.tier}</span> : null}
             </button>
@@ -413,18 +412,26 @@ function DetailSheet({
   codes,
   scheme,
   gun,
+  acrossModes = false,
   onClose,
   onCopy,
 }: {
   codes: GunCode[];
   scheme: SchemeKey;
   gun: string;
+  acrossModes?: boolean;
   onClose: () => void;
   onCopy: (code: GunCode) => void;
 }) {
-  const pool = codesForScheme(codes, scheme);
+  const pool = acrossModes ? codes : codesForScheme(codes, scheme);
   const rows = pool.filter((code) => matchesGunQuery(code, gun) || code.gun === gun);
-  const first = rows[0];
+  const first = rows.find((code) => schemeOf(code) === "all") ?? rows[0];
+  const modeOrder: SchemeKey[] = ["all", "meng", "quan", "hei"];
+  const groups = acrossModes
+    ? modeOrder
+        .map((key) => ({ key, rows: rows.filter((code) => schemeOf(code) === key) }))
+        .filter((group) => group.rows.length)
+    : [{ key: scheme, rows }];
   return (
     <>
       <motion.button type="button" className="ios-sheet-mask" aria-label="关闭" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
@@ -433,30 +440,35 @@ function DetailSheet({
         <div className="ios-sheet-head">
           <div>
             <div className="ios-row-title">{first?.gun || gun}</div>
-            <div className="ios-row-sub">{schemeByKey(scheme).name}</div>
+            <div className="ios-row-sub">{acrossModes ? `${rows.length} 条改枪码 · 各模式` : schemeByKey(scheme).name}</div>
           </div>
           <button type="button" className="ios-btn ghost" onClick={onClose}>
             完成
           </button>
         </div>
         <div className="ios-sheet-body">
-          <div className="ios-group">
-            {rows.map((row) => (
-              <div key={row.id} className="ios-code">
-                <div className="ios-code-top">
-                  {row.tier ? <span className={`ios-pill ${row.tier.toLowerCase()}`}>{row.tier}</span> : null}
-                  <span className="ios-row-title" style={{ fontSize: 16 }}>{row.variant || row.label || row.gun}</span>
-                  <span className="ios-muted">{row.price || ""}</span>
-                </div>
-                <div className="ios-mono">{row.code}</div>
-                <div className="ios-actions">
-                  <button type="button" className="ios-btn" onClick={() => onCopy(row)}>
-                    复制改枪码
-                  </button>
-                </div>
+          {groups.map((group) => (
+            <div key={group.key} style={{ marginBottom: 14 }}>
+              {acrossModes ? <div className="ios-section-label" style={{ marginLeft: 4 }}>{schemeByKey(group.key).name}</div> : null}
+              <div className="ios-group">
+                {group.rows.map((row) => (
+                  <div key={row.id} className="ios-code">
+                    <div className="ios-code-top">
+                      {schemeOf(row) === "all" && row.tier ? <span className={`ios-pill ${row.tier.toLowerCase()}`}>{row.tier}</span> : null}
+                      <span className="ios-row-title" style={{ fontSize: 16 }}>{row.variant || row.label || row.gun}</span>
+                      <span className="ios-muted">{row.price || ""}</span>
+                    </div>
+                    <div className="ios-mono">{row.code}</div>
+                    <div className="ios-actions">
+                      <button type="button" className="ios-btn" onClick={() => onCopy(row)}>
+                        复制改枪码
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </motion.div>
     </>
